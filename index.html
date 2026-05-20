@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinaFlow - Sistem Manajemen Keuangan Profesional</title>
+    
+    <!-- Google Fonts (Plus Jakarta Sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN (Grafik Interaktif) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- SheetJS CDN (Ekspor Excel Profesional .xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- Lucide Icons CDN (Ikon Vektor Modern) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            950: '#052e16',
+                        },
+                        slate: {
+                            950: '#0f172a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col md:flex-row">
+
+    <!-- Kontainer Notifikasi Toast -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- HALAMAN AUTENTIKASI (LOGIN & REGISTRASI)  -->
+    <!-- ========================================== -->
+    <div id="auth-container" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-4 transition-all duration-300">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#16a34a_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        
+        <div class="bg-slate-900/80 backdrop-blur-md w-full max-w-md rounded-3xl p-8 border border-slate-800 shadow-2xl relative z-10">
+            <!-- Header Logo -->
+            <div class="flex flex-col items-center mb-8">
+                <div class="p-3 bg-brand-600 rounded-2xl text-white mb-3 shadow-lg shadow-brand-600/20">
+                    <i data-lucide="wallet" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white tracking-tight">FinaFlow</h2>
+                <p id="auth-subtitle" class="text-xs text-slate-400 mt-1">Sistem Pengurusan & Manajemen Finansial Pribadi</p>
+            </div>
+
+            <!-- FORM REGISTRASI -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4">
+                <div class="text-center mb-2">
+                    <h3 class="text-lg font-bold text-white">Buat Akun Baru</h3>
+                    <p class="text-xs text-slate-400">Mulailah mengelola finansial Anda dengan sistem terenkripsi lokal.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Nama Lengkap</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                        <input type="text" id="reg-name" placeholder="Masukkan nama lengkap Anda" class="w-full pl-11 pr-4 py-3 bg-slate-950 border border-slate-850 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Alamat Email</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                        <input type="email" id="reg-email" placeholder="nama@email.com" class="w-full pl-11 pr-4 py-3 bg-slate-950 border border-slate-850 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Kata Sandi (Password)</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                        <input type="password" id="reg-password" placeholder="••••••••" class="w-full pl-11 pr-4 py-3 bg-slate-950 border border-slate-850 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" required>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-lg shadow-brand-600/10 transition-all mt-2">
+                    Daftar Akun Baru
+                </button>
+                <p class="text-xs text-center text-slate-400 mt-4">
+                    Sudah memiliki akun? <button type="button" onclick="toggleAuthMode('login')" class="text-brand-500 font-semibold hover:underline focus:outline-none">Masuk di sini</button>
+                </p>
+            </form>
+
+            <!-- FORM LOGIN (HIDDEN BY DEFAULT) -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 hidden">
+                <div class="text-center mb-2">
+                    <h3 class="text-lg font-bold text-white">Masuk ke Akun Anda</h3>
+                    <p class="text-xs text-slate-400">Silakan masukkan kredensial akun lokal Anda.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Alamat Email</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                        <input type="email" id="login-email" placeholder="nama@email.com" class="w-full pl-11 pr-4 py-3 bg-slate-950 border border-slate-850 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Kata Sandi</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                        <input type="password" id="login-password" placeholder="••••••••" class="w-full pl-11 pr-4 py-3 bg-slate-950 border border-slate-850 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" required>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-lg shadow-brand-600/10 transition-all mt-2">
+                    Masuk Sekarang
+                </button>
+                <p class="text-xs text-center text-slate-400 mt-4">
+                    Belum punya akun? <button type="button" onclick="toggleAuthMode('register')" class="text-brand-500 font-semibold hover:underline focus:outline-none">Buat Akun Baru</button>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- STRUKTUR UTAMA APLIKASI KEUANGAN FINAFLOW -->
+    <!-- ========================================== -->
+    <div id="app-container" class="hidden min-h-screen w-full flex flex-col md:flex-row">
+        
+        <!-- SIDEBAR - Tampilan Desktop (md ke atas) -->
+        <aside class="hidden md:flex flex-col w-64 bg-slate-950 text-slate-200 min-h-screen p-6 border-r border-slate-800 shrink-0">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="p-2 bg-brand-600 rounded-xl text-white">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-white tracking-tight">FinaFlow</h1>
+                    <p class="text-[10px] text-slate-400">Manajemen Finansial</p>
+                </div>
+            </div>
+
+            <!-- Widget Profil Pengguna di Sidebar -->
+            <div class="mb-6 p-4 bg-slate-900 rounded-2xl border border-slate-800 flex items-center gap-3">
+                <div id="sidebar-avatar" class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center font-bold text-white text-sm">
+                    U
+                </div>
+                <div class="overflow-hidden">
+                    <h4 id="sidebar-user-name" class="text-xs font-bold text-white truncate">Pengguna Baru</h4>
+                    <p id="sidebar-user-email" class="text-[10px] text-slate-400 truncate">email@domain.com</p>
+                </div>
+            </div>
+
+            <!-- Menu Navigasi -->
+            <nav class="flex-1 flex flex-col gap-1.5">
+                <button onclick="switchTab('dashboard')" id="side-tab-dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-brand-600 text-white shadow-lg shadow-brand-600/10">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    Dasbor Utama
+                </button>
+                <button onclick="switchTab('transactions')" id="side-tab-transactions" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-slate-900 hover:text-slate-100">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    Riwayat Transaksi
+                </button>
+                <button onclick="switchTab('budgets')" id="side-tab-budgets" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-slate-900 hover:text-slate-100">
+                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                    Alokasi Anggaran
+                </button>
+            </nav>
+
+            <!-- Bagian Footer Sidebar & Logout -->
+            <div class="pt-4 border-t border-slate-800 flex flex-col gap-2">
+                <button onclick="handleLogout()" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-950/30 hover:text-rose-300 transition-all w-full text-left">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    Keluar Sesi Akun
+                </button>
+                <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-850 text-[10px] text-slate-400 leading-relaxed">
+                    Sistem aktif: <span class="text-brand-500 font-semibold">Terenkripsi Lokal</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 flex flex-col min-h-screen overflow-y-auto pb-24 md:pb-6">
+            <!-- Header Navigasi -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+                <!-- Logo untuk Tampilan Mobile -->
+                <div class="flex items-center gap-3 md:hidden">
+                    <div id="mobile-avatar" class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center font-bold text-white text-xs">
+                        U
+                    </div>
+                    <div>
+                        <span id="mobile-user-welcome" class="font-bold text-slate-900 text-sm block">Halo, Pengguna</span>
+                        <span class="text-[10px] text-slate-500 block leading-none">FinaFlow Finansial</span>
+                    </div>
+                </div>
+                
+                <!-- Judul Halaman Desktop -->
+                <div class="hidden md:block">
+                    <h2 id="header-title" class="text-xl font-bold text-slate-800">Dasbor Finansial</h2>
+                    <p class="text-xs text-slate-500">Ringkasan analisis aliran kas dan pantauan anggaran berkala</p>
+                </div>
+                
+                <!-- Aksi Global -->
+                <div class="flex items-center gap-2">
+                    <button onclick="exportToExcel()" class="flex items-center gap-2 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-all border border-slate-200">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Ekspor Excel</span>
+                    </button>
+                    <button onclick="openTransactionModal()" class="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition-all shadow-md shadow-brand-600/10">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Tambah Transaksi</span>
+                    </button>
+                    <!-- Tombol Logout Mobile -->
+                    <button onclick="handleLogout()" class="md:hidden p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-all" title="Keluar">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Area Kandungan Dinamis -->
+            <div class="p-6 max-w-7xl mx-auto w-full flex-1">
+                
+                <!-- SEKSI 1: DASBOR (DASHBOARD) -->
+                <section id="section-dashboard" class="space-y-6">
+                    <!-- Grid Ringkasan Finansial -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Saldo Bersih -->
+                        <div class="bg-slate-950 text-white p-6 rounded-2xl shadow-xl border border-slate-800 relative overflow-hidden">
+                            <div class="absolute right-0 bottom-0 translate-x-4 translate-y-4 opacity-10 text-white">
+                                <i data-lucide="wallet" class="w-32 h-32"></i>
+                            </div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-sm font-medium text-slate-400">Total Saldo Bersih</span>
+                                <span class="p-1.5 bg-slate-800 rounded-lg text-slate-300">
+                                    <i data-lucide="banknote" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <div class="text-3xl font-bold tracking-tight mb-1" id="val-balance">Rp 0</div>
+                            <div class="text-xs text-slate-400">Total kas aktif saat ini</div>
+                        </div>
+
+                        <!-- Total Pemasukan -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-sm font-medium text-slate-500">Total Pemasukan</span>
+                                <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
+                                    <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <div class="text-3xl font-bold text-slate-900 tracking-tight mb-1" id="val-income">Rp 0</div>
+                            <div class="text-xs text-emerald-600 font-medium flex items-center gap-1">
+                                <i data-lucide="arrow-up-right" class="w-3 h-3"></i> Akumulasi pemasukan
+                            </div>
+                        </div>
+
+                        <!-- Total Pengeluaran -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-sm font-medium text-slate-500">Total Pengeluaran</span>
+                                <span class="p-1.5 bg-rose-50 text-rose-600 rounded-lg">
+                                    <i data-lucide="trending-down" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <div class="text-3xl font-bold text-slate-900 tracking-tight mb-1" id="val-expense">Rp 0</div>
+                            <div class="text-xs text-rose-600 font-medium flex items-center gap-1">
+                                <i data-lucide="arrow-down-left" class="w-3 h-3"></i> Akumulasi pengeluaran
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik & Pantauan Alokasi Anggaran -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Grafik Tren Aliran Finansial -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2 flex flex-col">
+                            <div class="flex items-center justify-between mb-6">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">Tren Aliran Keuangan</h3>
+                                    <p class="text-xs text-slate-500">Perbandingan pemasukan terhadap pengeluaran harian</p>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-h-[250px] relative flex items-center justify-center">
+                                <canvas id="chart-flow" class="w-full max-h-[280px]"></canvas>
+                                <div id="chart-placeholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50/50 rounded-xl">
+                                    <i data-lucide="bar-chart-3" class="w-10 h-10 text-slate-300 mb-2"></i>
+                                    <p class="text-xs text-slate-500">Belum ada data untuk menghasilkan grafik</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pemantauan Anggaran Sebagian -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">Monitor Anggaran</h3>
+                                    <p class="text-xs text-slate-500">Persentase batas pengeluaran bulan ini</p>
+                                </div>
+                                <button onclick="switchTab('budgets')" class="text-xs text-brand-600 font-semibold hover:underline">Kelola</button>
+                            </div>
+                            <div id="dashboard-budget-list" class="space-y-4 flex-1 overflow-y-auto max-h-[280px] pr-1">
+                                <!-- Diisi oleh JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transaksi Terbaru -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-6 border-b border-slate-150 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">Transaksi Terkini</h3>
+                                <p class="text-xs text-slate-500">5 rekaman aktivitas finansial terbaru Anda</p>
+                            </div>
+                            <button onclick="switchTab('transactions')" class="text-xs text-brand-600 font-semibold hover:underline flex items-center gap-1">
+                                Lihat Semua <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-150 text-slate-500 text-xs font-semibold uppercase">
+                                        <th class="py-3 px-6">Tanggal</th>
+                                        <th class="py-3 px-6">Deskripsi / Penerangan</th>
+                                        <th class="py-3 px-6">Kategori</th>
+                                        <th class="py-3 px-6 text-right">Jumlah</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-recent-transactions" class="text-sm divide-y divide-slate-100">
+                                    <!-- Diisi oleh JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SEKSI 2: DAFTAR TRANSAKSI (TRANSACTIONS) -->
+                <section id="section-transactions" class="space-y-6 hidden">
+                    <!-- Filter Pencarian & Kategori -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 justify-between items-center">
+                        <div class="relative w-full md:w-80">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                            <input type="text" id="search-tx" oninput="applyFilters()" placeholder="Cari transaksi..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all">
+                        </div>
+                        <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+                            <select id="filter-type" onchange="applyFilters()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                                <option value="all">Semua Jenis</option>
+                                <option value="income">Pemasukan (+)</option>
+                                <option value="expense">Pengeluaran (-)</option>
+                            </select>
+                            <select id="filter-category" onchange="applyFilters()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                                <option value="all">Semua Kategori</option>
+                                <!-- Diisi oleh JS -->
+                            </select>
+                            <button onclick="resetFilters()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition-all" title="Atur Ulang Pencarian">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Riwayat Utama -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs font-semibold uppercase">
+                                        <th class="py-3.5 px-6">Tanggal</th>
+                                        <th class="py-3.5 px-6">Deskripsi / Penerangan</th>
+                                        <th class="py-3.5 px-6">Kategori</th>
+                                        <th class="py-3.5 px-6">Jenis</th>
+                                        <th class="py-3.5 px-6 text-right">Jumlah</th>
+                                        <th class="py-3.5 px-6 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="all-transactions-table" class="text-sm divide-y divide-slate-100">
+                                    <!-- Diisi oleh JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Empty State saat data transaksi kosong -->
+                        <div id="transactions-empty-state" class="p-12 text-center flex flex-col items-center justify-center hidden">
+                            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-4 border border-slate-100">
+                                <i data-lucide="receipt" class="w-8 h-8"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-base mb-1">Belum Ada Rekam Keuangan</h4>
+                            <p class="text-xs text-slate-500 max-w-sm mb-4">Tambahkan transaksi pertama Anda untuk melihat riwayat aktivitas di sini.</p>
+                            <button onclick="openTransactionModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-md transition-all">
+                                Tambah Transaksi Baru
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SEKSI 3: ANGGARAN (BUDGETS) -->
+                <section id="section-budgets" class="space-y-6 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Form Atur Batasan Anggaran -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit space-y-4">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">Atur Batas Anggaran</h3>
+                                <p class="text-xs text-slate-500">Kendalikan pengeluaran dengan menetapkan batas pengeluaran per kategori.</p>
+                            </div>
+                            <form id="budget-form" onsubmit="saveBudget(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Kategori Pengeluaran</label>
+                                    <select id="budget-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" required>
+                                        <!-- Diisi oleh JS -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Batas Anggaran Bulanan (Rp)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+                                        <input type="number" step="1" min="0" id="budget-amount" placeholder="0" class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/20" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                    <i data-lucide="save" class="w-4 h-4"></i>
+                                    Simpan Batas Anggaran
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Indikator Anggaran Aktif -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 md:col-span-2 space-y-6">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">Rasio Penggunaan Anggaran</h3>
+                                <p class="text-xs text-slate-500">Pemantauan efisiensi pemakaian kuota anggaran aktif bulan ini</p>
+                            </div>
+                            <div id="full-budget-progress-list" class="space-y-5">
+                                <!-- Diisi oleh JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- BOTTOM NAVIGATION BAR - Khusus Layar HP/Android -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-950 border-t border-slate-800 flex justify-around items-center h-16 px-4 z-40">
+            <button onclick="switchTab('dashboard')" id="bottom-tab-dashboard" class="flex flex-col items-center justify-center flex-1 py-2 text-brand-500">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1 font-medium">Dasbor</span>
+            </button>
+            <button onclick="switchTab('transactions')" id="bottom-tab-transactions" class="flex flex-col items-center justify-center flex-1 py-2 text-slate-400">
+                <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1 font-medium">Transaksi</span>
+            </button>
+            
+            <!-- Tombol Tambah Transaksi Melayang -->
+            <button onclick="openTransactionModal()" class="flex flex-col items-center justify-center -translate-y-4 bg-brand-600 text-white p-3.5 rounded-full shadow-lg shadow-brand-600/30 border-4 border-slate-950 active:scale-95 transition-all">
+                <i data-lucide="plus" class="w-6 h-6"></i>
+            </button>
+
+            <button onclick="switchTab('budgets')" id="bottom-tab-budgets" class="flex flex-col items-center justify-center flex-1 py-2 text-slate-400">
+                <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1 font-medium">Anggaran</span>
+            </button>
+            <button onclick="exportToExcel()" class="flex flex-col items-center justify-center flex-1 py-2 text-slate-400">
+                <i data-lucide="download" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1 font-medium">Ekspor</span>
+            </button>
+        </nav>
+
+        <!-- DIALOG MODAL: TAMBAH/EDIT TRANSAKSI -->
+        <div id="transaction-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+            <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-100 overflow-hidden transform scale-95 transition-transform duration-200" id="transaction-modal-card">
+                <div class="px-6 py-4 border-b border-slate-150 flex items-center justify-between bg-slate-50">
+                    <h3 id="modal-title" class="font-bold text-slate-800 text-base">Tambah Transaksi Baru</h3>
+                    <button onclick="closeTransactionModal()" class="text-slate-400 hover:text-slate-600 p-1.5 hover:bg-slate-200/50 rounded-lg transition-all">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <form id="transaction-form" onsubmit="saveTransaction(event)" class="p-6 space-y-4">
+                    <input type="hidden" id="tx-id">
+                    
+                    <!-- Pilihan Tipe Transaksi (Pemasukan / Pengeluaran) -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" onclick="setTxType('income')" id="btn-type-income" class="py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-bold text-sm flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            Pemasukan
+                        </button>
+                        <button type="button" onclick="setTxType('expense')" id="btn-type-expense" class="py-2.5 rounded-xl border border-slate-200 text-slate-500 font-semibold text-sm flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                            Pengeluaran
+                        </button>
+                    </div>
+
+                    <!-- Kolom Deskripsi -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Deskripsi / Penerangan</label>
+                        <input type="text" id="tx-description" placeholder="Contoh: Gaji Pokok, Belanja Bulanan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" required>
+                    </div>
+
+                    <!-- Kolom Nominal -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Nominal (Rp)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+                            <input type="number" step="1" min="1" id="tx-amount" placeholder="0" class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/20" required>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kategori & Tanggal -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Kategori</label>
+                            <select id="tx-category" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" required>
+                                <!-- Diisi oleh JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Tanggal</label>
+                            <input type="date" id="tx-date" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" required>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Submit -->
+                    <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-md transition-all mt-2">
+                        Simpan Transaksi
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- DIALOG MODAL: KONFIRMASI HAPUS TRANSAKSI -->
+        <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-xl border border-slate-100 text-center">
+                <div class="w-12 h-12 bg-rose-50 rounded-full flex items-center justify-center text-rose-600 mx-auto mb-4">
+                    <i data-lucide="trash-2" class="w-6 h-6"></i>
+                </div>
+                <h4 class="font-bold text-slate-800 text-base mb-2">Hapus Transaksi?</h4>
+                <p class="text-xs text-slate-500 mb-6">Tindakan ini permanen. Transaksi terpilih akan segera dihapus sepenuhnya dari peranti Anda.</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="closeDeleteModal()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition-all">Batal</button>
+                    <button id="btn-confirm-delete" class="py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm rounded-xl transition-all">Ya, Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Eksternal -->
+    <script src="script.js"></script>
+</body>
+</html>

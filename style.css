@@ -1,0 +1,49 @@
+/* styles.css - Gaya Kustom untuk FinaFlow */
+
+body {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Mempercantik Scrollbar Global (Minimalis) */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Efek Transisi Transparan pada Mobile Bottom Navigation Active State */
+nav button {
+    transition: color 0.2s ease-in-out, transform 0.1s ease-in-out;
+}
+
+nav button:active {
+    transform: scale(0.95);
+}
+
+/* Memastikan container toast memiliki pointer events none */
+#toast-container {
+    pointer-events: none;
+}
+
+/* Efek transisi untuk modal */
+#transaction-modal,
+#delete-confirm-modal {
+    transition: opacity 0.2s ease-in-out;
+}
+
+/* Animasi untuk modal card */
+#transaction-modal-card {
+    transition: transform 0.2s ease-in-out;
+}
